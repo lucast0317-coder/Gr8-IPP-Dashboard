@@ -168,7 +168,6 @@
 
     <!-- VIEW 2: MAIN DASHBOARD SCREEN -->
     <div id="dashboard-view" class="hidden flex-1 flex flex-col relative z-10">
-        <!-- Header Bar (Click title 3 times to open admin panel) -->
         <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shadow-xs">
             <div class="flex items-center space-x-3 cursor-pointer select-none" onclick="handleTitleClick()" title="Click 3 times for Admin System">
                 <div class="flex space-x-1 p-2 bg-slate-100 rounded-xl border border-slate-200">
@@ -183,9 +182,7 @@
                 </div>
             </div>
             <div class="flex items-center space-x-4">
-                <div id="user-display" class="text-sm font-medium text-slate-600 bg-slate-100 px-4 py-2 rounded-xl border border-slate-200">
-                    <!-- Dynamic username -->
-                </div>
+                <div id="user-display" class="text-sm font-medium text-slate-600 bg-slate-100 px-4 py-2 rounded-xl border border-slate-200"></div>
                 <button onclick="loadUserHistory()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs px-4 py-2.5 rounded-xl border border-blue-200 transition active:scale-95">
                     View History Log
                 </button>
@@ -198,7 +195,7 @@
         <!-- Main Workspace -->
         <main class="flex-1 max-w-6xl w-full mx-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
 
-            <!-- Left Controls Card (Expanded Sidebar Features) -->
+            <!-- Left Controls Card -->
             <div class="bg-white p-6 rounded-3xl border-2 border-slate-200/80 shadow-md flex flex-col justify-between space-y-6 relative overflow-hidden">
                 <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-blue-500 via-red-500 to-green-500"></div>
 
@@ -221,10 +218,11 @@
                         </select>
                     </div>
 
-                    <!-- Expanded Subject & Task Structured Dropdown -->
+                    <!-- Subject & Task Dropdown (Including General AI) -->
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Select Tool / Subject Task</label>
                         <select id="task-select" onchange="toggleTaskOptions()" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                            <option value="General AI">General AI (Open Assistant)</option>
                             <optgroup label="Science Tools">
                                 <option value="Science Word Problem">Science Word Problem / Scenario</option>
                                 <option value="Science Lesson Plan">Science Lesson Plan Generator</option>
@@ -307,7 +305,6 @@
                         <span class="text-xs bg-blue-50 text-blue-600 font-semibold px-2.5 py-1 rounded-lg border border-blue-100">Markdown Active</span>
                     </div>
                     
-                    <!-- Persistent Chat Log Response Container -->
                     <div id="ai-response-box" class="bg-slate-50/90 border-2 border-blue-100 rounded-2xl p-5 h-[28rem] overflow-y-auto text-sm text-slate-800 mb-4 whitespace-normal leading-relaxed shadow-inner">
                         <span class="text-slate-400 italic">Generated lesson plans, quizzes, word problems, or prompts will appear here...</span>
                     </div>

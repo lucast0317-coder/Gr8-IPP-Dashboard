@@ -6,14 +6,16 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 
+// Admin Server Lockdown State & Active Broadcast Message
 let isServerLockedDown = false;
 let currentBroadcastMessage = '';
 
+// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(__dirname));
 
-// Persistent SQLite Database Setup
+// Database Setup
 const db = new sqlite3.Database('./database.db', (err) => {
     if (err) {
         console.error('Error connecting to SQLite database:', err.message);
@@ -45,6 +47,7 @@ db.serialize(() => {
     `);
 });
 
+// Serve Public.html at root route
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'Public.html'));
 });
@@ -84,7 +87,7 @@ app.post(['/api/login', '/api/auth/login'], (req, res) => {
     });
 });
 
-// Admin Auth & Controls
+// Admin Authentication Check
 app.post('/api/admin/auth', (req, res) => {
     const { password } = req.body;
     if (password === 'password' || password === ':password') {
@@ -94,19 +97,21 @@ app.post('/api/admin/auth', (req, res) => {
     }
 });
 
+// Admin Toggle Lockdown State
 app.post('/api/admin/lockdown', (req, res) => {
     const { lockdown } = req.body;
     isServerLockedDown = Boolean(lockdown);
     res.json({ success: true, isServerLockedDown });
 });
 
+// Admin Set Broadcast Announcement
 app.post('/api/admin/broadcast', (req, res) => {
     const { message } = req.body;
     currentBroadcastMessage = message || '';
     res.json({ success: true, message: currentBroadcastMessage });
 });
 
-// Accurate Admin System Status & User Count
+// System Status & Accurate User Count
 app.get('/api/system/status', (req, res) => {
     db.get('SELECT COUNT(*) as count FROM users', (err, row) => {
         if (err) {
@@ -121,7 +126,7 @@ app.get('/api/system/status', (req, res) => {
     });
 });
 
-// Retrieve User AI History Log Endpoint
+// Retrieve Logs for Logged-In User
 app.get('/api/logs/:username', (req, res) => {
     const username = req.params.username;
     db.all('SELECT * FROM ai_logs WHERE username = ? ORDER BY id DESC', [username], (err, rows) => {
@@ -132,7 +137,7 @@ app.get('/api/logs/:username', (req, res) => {
     });
 });
 
-// Groq AI Integration Endpoint with History Logging
+// Groq AI Integration Endpoint with History Logging & Worksheet Spacing
 app.post('/api/ai', async (req, res) => {
     if (isServerLockedDown) {
         return res.status(503).json({ error: 'Server is currently in Lockdown Mode by an administrator. No AI calls are permitted until reopened.' });
@@ -147,9 +152,10 @@ app.post('/api/ai', async (req, res) => {
     const activeTask = taskType === 'custom' ? (customTask || 'Custom Teacher Task') : taskType;
     const scienceUnitInfo = scienceUnit && scienceUnit.trim() !== '' ? `Science Unit Focus: ${scienceUnit.trim()}` : '';
 
-    let systemRole = 'You are an expert AI co-teacher and educational assistant helping teachers design high-quality lesson plans, quizzes, word problems, and resources across Science, Math, ELA, and Social Studies. Use Markdown formatting (such as **bold**, bullet points, and headers) to organize your responses clearly.';
+    let systemRole = 'You are an expert AI co-teacher and educational assistant helping teachers design high-quality lesson plans, quizzes, word problems, and resources across Science, Math, ELA, and Social Studies. Use Markdown formatting (such as **bold**, bullet points, and headers) to organize your responses clearly. When generating quizzes, tests, worksheets, or practice questions, ALWAYS include clear blank answer lines (e.g., "Answer: ____________________") and ensure generous vertical line spacing between questions so teachers can print and hand them directly to students.';
+    
     if (aiPersonality && aiPersonality.trim() !== '') {
-        systemRole = `STRICT INSTRUCTION - Adopt the following tone and personality for all responses: "${aiPersonality.trim()}". You are an expert AI co-teacher helping teachers design high-quality lesson plans and resources across Science, Math, ELA, and Social Studies. Use Markdown formatting (**bold**, bullet points, headers) to structure your output.`;
+        systemRole = `STRICT INSTRUCTION - Adopt the following tone and personality for all responses: "${aiPersonality.trim()}". You are an expert AI co-teacher helping teachers design high-quality lesson plans and resources across Science, Math, ELA, and Social Studies. Use Markdown formatting (**bold**, bullet points, headers) to structure your output. When generating quizzes, tests, or worksheets, ALWAYS include blank answer lines ("____________________") and clear spacing.`;
     }
 
     let refinedPrompt = `Target Grade Level: ${grade || 'Grade 8'}\nSelected Tool / Task Type: ${activeTask}\n${scienceUnitInfo}\n\nTeacher Request Details: ${prompt}`;
@@ -184,7 +190,6 @@ app.post('/api/ai', async (req, res) => {
         if (data.choices && data.choices[0]) {
             const aiResponseText = data.choices[0].message.content;
 
-            // Save interaction to SQLite database
             if (username) {
                 db.run('INSERT INTO ai_logs (username, grade, taskType, prompt, response) VALUES (?, ?, ?, ?, ?)',
                     [username, grade, activeTask, prompt, aiResponseText]);
@@ -201,6 +206,7 @@ app.post('/api/ai', async (req, res) => {
     }
 });
 
+// Start Server
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
